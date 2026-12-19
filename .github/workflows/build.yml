@@ -27,14 +27,13 @@ jobs:
         if: runner.os == 'macOS'
       - if: runner.os == 'macOS'
         run: |
-          brew list pkgconf >/dev/null || brew install pkgconf
-          brew list xmake >/dev/null || brew install xmake
+          command -v pkg-config || HOMEBREW_NO_AUTO_UPDATE=1 brew install pkgconf
       - if: runner.os == 'Windows'
         run: |
           'XMAKE_GLOBALDIR=D:\xmake_global' >> $env:GITHUB_ENV
       - uses: ./.github/actions/ensure-xmake
         with:
-          minimum-version: 3.1.1
+          minimum-version: ${{ runner.os == 'macOS' && '3.1.3' || '3.1.1' }}
       - uses: actions/cache/restore@v4
         with:
           path: ${{ runner.os == 'Windows' && 'D:/xmake_global/.xmake/packages' || '~/.xmake/packages' }}
