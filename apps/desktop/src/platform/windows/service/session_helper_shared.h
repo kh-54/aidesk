@@ -17,7 +17,7 @@
 namespace crossdesk {
 
 inline constexpr wchar_t kCrossDeskSessionHelperPipePrefix[] =
-    L"\\\\.\\pipe\\CrossDeskSessionHelper-";
+    L"\\\\.\\pipe\\aideskSessionHelper-";
 inline constexpr wchar_t kCrossDeskSecureInputHelperPipePrefix[] =
     L"\\\\.\\pipe\\CrossDeskSecureInputHelper-";
 inline constexpr char kCrossDeskSessionHelperStatusCommand[] = "status";

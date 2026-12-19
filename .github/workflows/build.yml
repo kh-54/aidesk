@@ -23,6 +23,8 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+      - run: python3 distribution/check.py
+        if: runner.os == 'macOS'
       - if: runner.os == 'macOS'
         run: |
           brew list pkgconf >/dev/null || brew install pkgconf
@@ -42,7 +44,7 @@ jobs:
           xmake repo -u
           xmake f -p windows -a x64 --CROSSDESK_PORTABLE=true -m release --CROSSDESK_VERSION=v1.7.13-2-20261219 --USE_CUDA=false -y
       - name: Configure Mac
-        if: runner.os == 'macOS' 
+        if: runner.os == 'macOS'
         shell: bash
         run: |
           set -eo pipefail
@@ -66,18 +68,22 @@ jobs:
           $r='build/windows/x64/release'
           Copy-Item "$r/crossdesk.exe" dist/aidesk.exe
           foreach ($file in @('crossdesk_service.exe','crossdesk_session_helper.exe','crossdesk_privacy_cursor_helper.exe','crossdesk_privacy_window.dll','slint_cpp.dll','wgc_plugin.dll')) { Copy-Item "$r/$file" dist/ }
+      - name: Install and check Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./distribution/windows/test.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: aidesk-${{ matrix.arch }}
           path: dist/
           if-no-files-found: error
           retention-days: 3
-      - name: Test
-        shell: bash
+      - name: Protocol and interface tests
+        timeout-minutes: 15
         run: |
-          set -e
-          unset MSYSTEM MSYS
-          for target in crossdesk_wire_test connection_status_protocol_test slint_ui_smoke_test; do
-            xmake b -y "$target"
-            xmake run "$target"
-          done
+          xmake b -y crossdesk_wire_test
+          xmake run crossdesk_wire_test
+          xmake b -y connection_status_protocol_test
+          xmake run connection_status_protocol_test
+          xmake b -y slint_ui_smoke_test
+          xmake run slint_ui_smoke_test

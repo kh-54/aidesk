@@ -54,7 +54,7 @@ std::wstring LockName(const fs::path& app) {
 void StopService() {
   SC_HANDLE manager = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
   if (!manager) throw std::runtime_error("Cannot query CrossDesk service");
-  SC_HANDLE service = OpenServiceW(manager, L"CrossDeskService", SERVICE_STOP | SERVICE_QUERY_STATUS);
+  SC_HANDLE service = OpenServiceW(manager, L"aideskService", SERVICE_STOP | SERVICE_QUERY_STATUS);
   const DWORD error = GetLastError();
   CloseServiceHandle(manager);
   if (!service) {
@@ -277,7 +277,7 @@ void RestoreServices() {
   if (!service_was_running) return;
   SC_HANDLE manager = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
   if (!manager) return;
-  SC_HANDLE service = OpenServiceW(manager, L"CrossDeskService", SERVICE_START);
+  SC_HANDLE service = OpenServiceW(manager, L"aideskService", SERVICE_START);
   if (service) { StartServiceW(service, 0, nullptr); CloseServiceHandle(service); }
   CloseServiceHandle(manager);
 }

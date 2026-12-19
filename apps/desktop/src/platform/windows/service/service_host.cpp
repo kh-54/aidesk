@@ -45,7 +45,7 @@ using Json = nlohmann::json;
 constexpr char kSecureDesktopKeyboardIpcCommandPrefix[] = "secure-input-key:";
 constexpr char kSecureDesktopMouseIpcCommandPrefix[] = "secure-input-mouse:";
 constexpr char kRelativeMouseIpcCommandPrefix[] = "secure-input-relative-mouse:";
-constexpr wchar_t kCrossDeskClientProcessName[] = L"crossdesk.exe";
+constexpr wchar_t kCrossDeskClientProcessName[] = L"aidesk.exe";
 constexpr DWORD kCrossDeskClientMonitorIntervalMs = 1000;
 constexpr ULONGLONG kCrossDeskClientMonitorStartupGraceMs = 5000;
 constexpr ULONGLONG kSasSecureDesktopGraceMs = 15000;
@@ -1008,7 +1008,7 @@ int CrossDeskServiceHost::InitializeRuntime() {
       !StringFromGUID2(lifetime_id, lifetime_guid, 40))
     return ERROR_GEN_FAILURE;
   lifetime_mutex_name_ =
-      L"Global\\CrossDeskServiceLifetime-" + std::wstring(lifetime_guid);
+      L"Global\\aideskServiceLifetime-" + std::wstring(lifetime_guid);
   PSECURITY_DESCRIPTOR lifetime_descriptor = nullptr;
   if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
           L"D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x00100000;;;AU)", SDDL_REVISION_1,
@@ -1263,7 +1263,7 @@ bool CrossDeskServiceHost::LaunchUnattendedHost(DWORD session_id) {
   if (FAILED(CoCreateGuid(&nonce)) || !StringFromGUID2(nonce, guid, 40))
     return false;
   const std::wstring event_name =
-      L"Global\\CrossDeskUnattendedStop-" + std::wstring(guid);
+      L"Global\\aideskUnattendedStop-" + std::wstring(guid);
   PSECURITY_DESCRIPTOR descriptor = nullptr;
   if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
           L"D:P(A;;GA;;;SY)", SDDL_REVISION_1, &descriptor, nullptr))
@@ -1732,7 +1732,7 @@ std::wstring CrossDeskServiceHost::GetSessionHelperPath() const {
 
 std::wstring CrossDeskServiceHost::GetSessionHelperStopEventName(
     DWORD session_id) const {
-  return L"Global\\CrossDeskSessionHelperStop-" + std::to_wstring(session_id);
+  return L"Global\\aideskSessionHelperStop-" + std::to_wstring(session_id);
 }
 
 std::wstring CrossDeskServiceHost::GetSecureInputHelperPath() const {

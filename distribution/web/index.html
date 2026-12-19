@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>aidesk · 下载远程协助客户端</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132e39;background:#f7f9f8;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+main,header,footer{width:min(1032px,92%);margin:auto}header,footer,.brand,nav,article a,article div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:84px;border-bottom:1px solid #d6e2df}a{color:#046858;text-underline-offset:4px}header a,article a{text-decoration:none}
+.brand{font:bold 32px Arial;letter-spacing:-1.5px;gap:9px}.brand svg{width:36px;height:36px}header a{font-size:14px}
+.hero{padding:52px 0 30px}h1,h2,p{margin:0}h1{font-size:clamp(30px,4.5vw,48px);line-height:1.25;letter-spacing:-1px;margin:10px 0 14px}
+small,aside,footer{font-size:14px;color:#516867}code{color:#006656;font-size:15px}p{color:#415e60}
+nav{align-items:stretch;gap:18px}article{flex:1;background:white;border:1px solid #d7e4e0;border-radius:20px;padding:26px;display:flex;flex-direction:column;align-items:stretch}
+article svg{width:36px;height:36px;fill:currentColor}h2{font-size:22px}article h2{margin:23px 0 2px}article small{margin-bottom:24px}
+article a{background:#066454;color:white;border-radius:10px;padding:12px 18px;margin-top:auto;font-weight:600}article a:hover{background:#013f35}
+article a span{font-size:20px;line-height:1}article em{font-size:13px;color:#006656;font-style:normal;background:#e2f8ef;border-radius:20px;padding:3px 10px}
+article.match{border-color:#20846d;box-shadow:0 5px 18px #2548360a}
+aside{margin:16px 0 34px}section{background:#e8f3ef;border-radius:20px;padding:28px 32px;margin-bottom:22px}
+ol{margin:14px 0 0;padding-left:24px}li{margin:6px 0;padding-left:4px}li::marker{color:#08715f;font-weight:600}
+details{border-bottom:1px solid #d6e2df;padding:17px 0}summary{font-weight:600;cursor:pointer}details p{margin-top:10px}
+footer{flex-wrap:wrap;padding:30px 0 48px}footer a{margin-right:14px;display:inline-block}
+@media(max-width:800px){nav{display:grid;grid-template-columns:1fr;gap:12px}article{padding:19px;display:grid;grid-template-columns:42px 1fr;column-gap:10px}article div{grid-row:1/3;position:relative}article em{position:absolute;top:0;left:calc(92vw - 140px);width:82px;text-align:center}article h2{font-size:19px;margin:0}article small{margin:0}article a{grid-column:1/3;margin:16px 0 0}.hero{padding:28px 0 20px}section{padding:20px}header{height:70px}}
+@media(max-width:420px){article em{display:none}article.match h2{color:#006656}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#086656"/><path d="M9 22V11h17M31 18v11H14M14 26l12-12m-8 0h8v8" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>aidesk</div><a href="#help">如何连接 ↘</a></header>
+<main>
+<div class="hero"><small>桌面客户端　/　v1.7.13-2</small><h1>下载 aidesk 远程协助</h1><p>在需要协助的电脑上选择对应版本。首次打开时，客户端会连接 <code>desk.16888.work:443</code>。</p></div>
+<nav aria-label="选择下载版本">
+<article id="win"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 2h10v10H1zm12 0h10v10H13zM1 14h10v10H1zm12 0h10v10H13z"/></svg></div><h2>Windows</h2><small>Intel / AMD · 64 位</small><a download href="/download/aidesk-Windows-x64.exe">下载 Windows 版 <span>↓</span></a></article>
+<article id="arm"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2h18v15H3zm2 2v11h14V4zM1 19h22v2H1z" fill-rule="evenodd"/></svg></div><h2>Mac · Apple 芯片</h2><small>M 系列 · macOS 13 及以上</small><a download href="/download/aidesk-arm64.pkg">下载 Apple 芯片版 <span>↓</span></a></article>
+<article id="intel"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h20v16H2zm2 2v11h16V4zm6 15h4v2h4v1H6v-1h4z" fill-rule="evenodd"/></svg></div><h2>Mac · Intel</h2><small>Intel · macOS 13 及以上</small><a download href="/download/aidesk-x64.pkg">下载 Intel 版 <span>↓</span></a></article>
+</nav>
+<aside>在 Mac 上可从苹果菜单 → 关于本机查看芯片类型。安装包没有商业代码签名，尚未通过 Apple 公证。请先核对<a href="/download/SHA256SUMS.txt">文件校验值</a>。若系统阻止安装，请联系协助者，不要关闭系统安全保护。</aside>
+<section id="help"><h2>请人协助，只需三步</h2><ol><li>安装并打开 aidesk，等待显示在线状态。Mac 被控时，根据系统提示授予屏幕录制和辅助功能权限。</li><li>确认对方身份后，私下发送 9 位设备 ID 和短时有效的临时密码。请勿把密码发给陌生人。</li><li>协助期间留意屏幕操作。完成后断开连接并撤销临时密码。</li></ol></section>
+<details><summary>对方找不到我的设备怎么办？</summary><p>在双方客户端的「设置 → 常规 → 信令服务器」检查主机 <code>desk.16888.work</code> 和端口 <code>443</code>。保存后等待重新上线，核对最新设备 ID。</p></details>
+<details><summary>从其他版本切换需要注意什么？</summary><p>aidesk 单独保存配置，不会导入原有密码。请先退出旧客户端，再打开 aidesk。安装不会自动授予远程访问权限。服务端可见设备标识和连接信息。请从本页手动下载更新。</p></details>
+</main>
+<footer><span>aidesk · GPL-3.0</span><div><a href="/download/aidesk-source.tar.gz">对应源码</a><a href="https://github.com/kh-54/aidesk">项目与构建说明</a><a href="/download/LICENSE.txt">开源许可</a></div></footer>
+<script>
+function mark(id){const card=document.getElementById(id);card.classList.add('match');card.querySelector('div').insertAdjacentHTML('beforeend','<em>适合本机</em>')}
+const ua=navigator.userAgent;
+if(/Windows NT/.test(ua)&&/Win64|x64|WOW64/.test(ua)&&!/ARM/i.test(ua))mark('win');
+if(/Macintosh/.test(ua)&&navigator.maxTouchPoints<2&&navigator.userAgentData?.getHighEntropyValues)navigator.userAgentData.getHighEntropyValues(['architecture']).then(({architecture:a})=>{if(['arm','x86'].includes(a))mark(a==='arm'?'arm':'intel')}).catch(()=>{});
+</script></body></html>

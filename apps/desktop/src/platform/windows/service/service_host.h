@@ -22,10 +22,10 @@
 
 namespace crossdesk {
 
-inline constexpr wchar_t kCrossDeskServiceName[] = L"CrossDeskService";
+inline constexpr wchar_t kCrossDeskServiceName[] = L"aideskService";
 inline constexpr wchar_t kCrossDeskServiceDisplayName[] = L"aidesk Service";
 inline constexpr wchar_t kCrossDeskServicePipeName[] =
-    L"\\\\.\\pipe\\CrossDeskService";
+    L"\\\\.\\pipe\\aideskService";
 
 class CrossDeskServiceHost {
  public:

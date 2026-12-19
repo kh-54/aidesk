@@ -31,7 +31,7 @@ std::filesystem::path KnownFolder(REFKNOWNFOLDERID id) {
 
 std::filesystem::path UnattendedDataPath() {
   const auto base = KnownFolder(FOLDERID_ProgramData);
-  return base.empty() ? base : base / L"CrossDeskUnattended";
+  return base.empty() ? base : base / L"aideskUnattended";
 }
 
 std::filesystem::path UnattendedLogPath() {
