@@ -1,0 +1,12 @@
+import { AboutNavigationRow, AboutStrings } from "about_panel.slint";
+import { WorkbenchStyle } from "workbench_controls.slint";
+
+export struct Sponsor {
+    name: string,
+    logo: image,
+    url: string,
+}
+
+export global SponsorDirectory {
+    in-out property <[Sponsor]> special: [];
+}

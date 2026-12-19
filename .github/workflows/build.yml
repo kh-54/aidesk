@@ -1,0 +1,66 @@
+name: aidesk
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, arch: win64}
+          - {os: macos-26, arch: arm64}
+          - {os: macos-26-intel, arch: x64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/ensure-xmake
+        with:
+          minimum-version: 3.1.1
+      - uses: actions/cache@v4
+        with:
+          path: ~/.xmake/packages
+          key: deps-${{ matrix.os }}-1
+      - name: Compile
+        shell: bash
+        run: |
+          set -eo pipefail
+          xmake repo -u
+          args=(--target_minver=13.0)
+          if [ "$RUNNER_OS" = Windows ]; then args=(-p windows -a x64 --CROSSDESK_PORTABLE=true); fi
+          xmake f "${args[@]}" -m release --CROSSDESK_VERSION=v1.7.13-2-20261219 --USE_CUDA=false -y
+          xmake b -y crossdesk
+      - name: Package Mac
+        if: runner.os == 'macOS'
+        run: bash apps/desktop/scripts/macos/pkg_${{ matrix.arch }}.sh v1.7.13-2-20261219
+      - name: Stage Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          mkdir dist
+          $r='build/windows/x64/release'
+          Copy-Item "$r/crossdesk.exe" dist/aidesk.exe
+          foreach ($file in @('crossdesk_service.exe','crossdesk_session_helper.exe','crossdesk_privacy_cursor_helper.exe','crossdesk_privacy_window.dll','slint_cpp.dll','wgc_plugin.dll')) { Copy-Item "$r/$file" dist/ }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aidesk-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Test
+        shell: bash
+        run: |
+          set -e
+          for target in crossdesk_wire_test connection_status_protocol_test slint_ui_smoke_test; do
+            xmake b -y "$target"
+            xmake run "$target"
+          done
