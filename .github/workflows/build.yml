@@ -23,22 +23,38 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+      - if: runner.os == 'macOS'
+        run: |
+          brew list pkgconf >/dev/null || brew install pkgconf
+          brew list xmake >/dev/null || brew install xmake
       - uses: ./.github/actions/ensure-xmake
         with:
           minimum-version: 3.1.1
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: ~/.xmake/packages
           key: deps-${{ matrix.os }}-1
-      - name: Compile
+        id: deps
+      - name: Configure Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          xmake repo -u
+          xmake f -p windows -a x64 --CROSSDESK_PORTABLE=true -m release --CROSSDESK_VERSION=v1.7.13-2-20261219 --USE_CUDA=false -y
+      - name: Configure Mac
+        if: runner.os == 'macOS' 
         shell: bash
         run: |
           set -eo pipefail
           xmake repo -u
-          args=(--target_minver=13.0)
-          if [ "$RUNNER_OS" = Windows ]; then args=(-p windows -a x64 --CROSSDESK_PORTABLE=true); fi
-          xmake f "${args[@]}" -m release --CROSSDESK_VERSION=v1.7.13-2-20261219 --USE_CUDA=false -y
-          xmake b -y crossdesk
+          xmake f --target_minver=13.0 -m release --CROSSDESK_VERSION=v1.7.13-2-20261219 --USE_CUDA=false -y
+      - uses: actions/cache/save@v4
+        if: steps.deps.outputs.cache-hit != 'true'
+        with:
+          path: ~/.xmake/packages
+          key: deps-${{ matrix.os }}-1
+      - name: Compile
+        run: xmake b -y crossdesk
       - name: Package Mac
         if: runner.os == 'macOS'
         run: bash apps/desktop/scripts/macos/pkg_${{ matrix.arch }}.sh v1.7.13-2-20261219
@@ -60,6 +76,7 @@ jobs:
         shell: bash
         run: |
           set -e
+          unset MSYSTEM MSYS
           for target in crossdesk_wire_test connection_status_protocol_test slint_ui_smoke_test; do
             xmake b -y "$target"
             xmake run "$target"

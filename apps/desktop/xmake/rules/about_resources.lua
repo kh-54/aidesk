@@ -17,14 +17,14 @@ rule("crossdesk.about_resources")
             try {function() result = os.iorunv("git", table.join({"-C", directory}, args)) end}
             return result and result:trim() or ""
         end
-        local repository = "https://github.com/kunkundi/crossdesk"
+        local repository = "https://github.com/kh-54/aidesk"
         local revision = git(root, {"rev-parse", "HEAD"})
         local source = repository .. (revision ~= "" and "/tree/" .. revision or "")
         local mini_root = path.join(root, "deps/submodules/minirtc")
         local mini_revision = git(mini_root, {"rev-parse", "HEAD"})
         local mini_source = "https://github.com/kunkundi/minirtc" ..
             (mini_revision ~= "" and "/tree/" .. mini_revision or "")
-        local catalog = json.decode(read("apps/ios/CrossDeskMobile/Resources/ThirdPartyLicenses.json"))
+        local catalog = json.decode(read("apps/desktop/resources/ThirdPartyLicenses.json"))
         local known = {}
         for _, component in ipairs(catalog.components) do known[component.id] = component end
 
@@ -38,7 +38,7 @@ rule("crossdesk.about_resources")
             aom = {"libaom", "https://aomedia.googlesource.com/aom/+/v"}
         }
         local components = {{
-            id = "crossdesk", name = "CrossDesk", version = config.get("CROSSDESK_VERSION") or "0.0.0",
+            id = "crossdesk", name = "aidesk", version = config.get("CROSSDESK_VERSION") or "0.0.0",
             license = "GPL-3.0-only", sourceURL = source,
             documents = {{title = "GNU GPL v3", text = read("LICENSE")}}
         }, {
