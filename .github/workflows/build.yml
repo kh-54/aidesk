@@ -1,8 +1,6 @@
 name: aidesk
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -44,14 +42,14 @@ jobs:
         shell: pwsh
         run: |
           xmake repo -u
-          xmake f -p windows -a x64 --CROSSDESK_PORTABLE=true -m release --CROSSDESK_VERSION=v1.7.13-2-20261219 --USE_CUDA=false -y
+          xmake f -p windows -a x64 --CROSSDESK_PORTABLE=true -m release --CROSSDESK_VERSION=v1.7.13-2-20261220 --USE_CUDA=false -y
       - name: Configure Mac
         if: runner.os == 'macOS'
         shell: bash
         run: |
           set -eo pipefail
           xmake repo -u
-          xmake f --target_minver=13.0 -m release --CROSSDESK_VERSION=v1.7.13-2-20261219 --USE_CUDA=false -y
+          xmake f --target_minver=13.0 -m release --CROSSDESK_VERSION=v1.7.13-2-20261220 --USE_CUDA=false -y
       - uses: actions/cache/save@v4
         if: steps.deps.outputs.cache-hit != 'true'
         with:
@@ -61,7 +59,7 @@ jobs:
         run: xmake b -y crossdesk
       - name: Package Mac
         if: runner.os == 'macOS'
-        run: bash apps/desktop/scripts/macos/pkg_${{ matrix.arch }}.sh v1.7.13-2-20261219
+        run: bash apps/desktop/scripts/macos/pkg_${{ matrix.arch }}.sh v1.7.13-2-20261220
       - name: Stage Windows
         if: runner.os == 'Windows'
         shell: pwsh

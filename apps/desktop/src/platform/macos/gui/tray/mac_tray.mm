@@ -284,7 +284,7 @@ struct MacTrayImpl {
       [button setImage:status_icon];
       [button setImagePosition:NSImageOnly];
     } else {
-      [button setTitle:@"CD"];
+      [button setTitle:@"ad"];
     }
 
     [button setTarget:target];

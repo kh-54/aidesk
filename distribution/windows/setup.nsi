@@ -1,4 +1,6 @@
 Unicode true
+!define MUI_ICON "..\..\apps\desktop\resources\windows\crossdesk.ico"
+!define MUI_UNICON "..\..\apps\desktop\resources\windows\crossdesk.ico"
 !include MUI2.nsh
 !include x64.nsh
 Name "aidesk · desk.16888.work"
