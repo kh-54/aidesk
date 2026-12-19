@@ -29,12 +29,15 @@ jobs:
         run: |
           brew list pkgconf >/dev/null || brew install pkgconf
           brew list xmake >/dev/null || brew install xmake
+      - if: runner.os == 'Windows'
+        run: |
+          'XMAKE_GLOBALDIR=D:\xmake_global' >> $env:GITHUB_ENV
       - uses: ./.github/actions/ensure-xmake
         with:
           minimum-version: 3.1.1
       - uses: actions/cache/restore@v4
         with:
-          path: ~/.xmake/packages
+          path: ${{ runner.os == 'Windows' && 'D:/xmake_global/.xmake/packages' || '~/.xmake/packages' }}
           key: deps-${{ matrix.os }}-1
         id: deps
       - name: Configure Windows
@@ -53,7 +56,7 @@ jobs:
       - uses: actions/cache/save@v4
         if: steps.deps.outputs.cache-hit != 'true'
         with:
-          path: ~/.xmake/packages
+          path: ${{ runner.os == 'Windows' && 'D:/xmake_global/.xmake/packages' || '~/.xmake/packages' }}
           key: deps-${{ matrix.os }}-1
       - name: Compile
         run: xmake b -y crossdesk
@@ -68,6 +71,12 @@ jobs:
           $r='build/windows/x64/release'
           Copy-Item "$r/crossdesk.exe" dist/aidesk.exe
           foreach ($file in @('crossdesk_service.exe','crossdesk_session_helper.exe','crossdesk_privacy_cursor_helper.exe','crossdesk_privacy_window.dll','slint_cpp.dll','wgc_plugin.dll')) { Copy-Item "$r/$file" dist/ }
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: win64-binaries
+          path: dist/
+          retention-days: 2
       - name: Install and check Windows package
         if: runner.os == 'Windows'
         shell: pwsh
