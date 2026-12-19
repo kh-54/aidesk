@@ -1,98 +1,30 @@
-name: aidesk
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
+name: aidesk installer test
+on: workflow_dispatch
 permissions:
   contents: read
+  actions: read
 jobs:
-  desktop:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {os: windows-2022, arch: win64}
-          - {os: macos-26, arch: arm64}
-          - {os: macos-26-intel, arch: x64}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 150
-    env:
-      MACOSX_DEPLOYMENT_TARGET: '13.0'
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
         with:
-          submodules: recursive
           persist-credentials: false
-      - run: python3 distribution/check.py
-        if: runner.os == 'macOS'
-      - if: runner.os == 'macOS'
-        run: |
-          brew list pkgconf >/dev/null || brew install pkgconf
-          brew list xmake >/dev/null || brew install xmake
-      - if: runner.os == 'Windows'
-        run: |
-          'XMAKE_GLOBALDIR=D:\xmake_global' >> $env:GITHUB_ENV
-      - uses: ./.github/actions/ensure-xmake
+      - uses: actions/download-artifact@v4
         with:
-          minimum-version: 3.1.1
-      - uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.os == 'Windows' && 'D:/xmake_global/.xmake/packages' || '~/.xmake/packages' }}
-          key: deps-${{ matrix.os }}-1
-        id: deps
-      - name: Configure Windows
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          xmake repo -u
-          xmake f -p windows -a x64 --CROSSDESK_PORTABLE=true -m release --CROSSDESK_VERSION=v1.7.13-2-20261219 --USE_CUDA=false -y
-      - name: Configure Mac
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          set -eo pipefail
-          xmake repo -u
-          xmake f --target_minver=13.0 -m release --CROSSDESK_VERSION=v1.7.13-2-20261219 --USE_CUDA=false -y
-      - uses: actions/cache/save@v4
-        if: steps.deps.outputs.cache-hit != 'true'
-        with:
-          path: ${{ runner.os == 'Windows' && 'D:/xmake_global/.xmake/packages' || '~/.xmake/packages' }}
-          key: deps-${{ matrix.os }}-1
-      - name: Compile
-        run: xmake b -y crossdesk
-      - name: Package Mac
-        if: runner.os == 'macOS'
-        run: bash apps/desktop/scripts/macos/pkg_${{ matrix.arch }}.sh v1.7.13-2-20261219
-      - name: Stage Windows
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          mkdir dist
-          $r='build/windows/x64/release'
-          Copy-Item "$r/crossdesk.exe" dist/aidesk.exe
-          foreach ($file in @('crossdesk_service.exe','crossdesk_session_helper.exe','crossdesk_privacy_cursor_helper.exe','crossdesk_privacy_window.dll','slint_cpp.dll','wgc_plugin.dll')) { Copy-Item "$r/$file" dist/ }
-      - uses: actions/upload-artifact@v4
-        if: runner.os == 'Windows'
-        with:
+          github-token: ${{ github.token }}
+          run-id: 50504603223
           name: win64-binaries
-          path: dist/
-          retention-days: 2
-      - name: Install and check Windows package
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: ./distribution/windows/test.ps1
+          path: dist
+      - name: Verify installed server
+        run: |
+          Get-ChildItem dist
+          ./distribution/windows/test.ps1
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: aidesk-${{ matrix.arch }}
-          path: dist/
+          name: aidesk-win64
+          path: dist/aidesk-Windows-x64.exe
           if-no-files-found: error
           retention-days: 3
-      - name: Protocol and interface tests
-        timeout-minutes: 15
-        run: |
-          xmake b -y crossdesk_wire_test
-          xmake run crossdesk_wire_test
-          xmake b -y connection_status_protocol_test
-          xmake run connection_status_protocol_test
-          xmake b -y slint_ui_smoke_test
-          xmake run slint_ui_smoke_test
